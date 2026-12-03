@@ -5,6 +5,9 @@
   Files with Windows line endings are fixed and keep them.
 - `baseline` prints the path of the file it wrote with `/` on Windows too,
   like the other commands.
+- Performance measured on a generated 2,000-screen app: the rules add 0.6 s
+  and 33 MB to `dart analyze`. See the new Performance section in the README;
+  `tool/benchmark.dart` (in the repository) reproduces the numbers.
 
 ## 0.4.0
 

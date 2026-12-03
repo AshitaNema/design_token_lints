@@ -202,6 +202,46 @@ counts. Renderers (`console`, `json`, `markdown`) are pure functions of the
 
 ## Performance
 
+`tool/benchmark.dart` generates a Flutter app with the example's design system
+and a given number of screens, half written against the tokens and half with
+raw values, and measures `dart analyze` in three setups: without the plugin,
+with the plugin but no configuration (so the rules register nothing), and with
+the plugin configured. Memory is the peak resident size of every process
+involved, because the plugin runs in its own process.
+
+2,000 screens (116,049 lines), Apple M5 with 10 cores and 16 GB, Flutter 3.50.0,
+Dart 3.14.0, analyzer 14.7.0, warm caches, median of three runs:
+
+| | Time | Peak memory |
+| --- | ---: | ---: |
+| `dart analyze` without the plugin | 1.5 s | 478 MB |
+| with the plugin, nothing configured | 7.7 s | 1724 MB |
+| with the plugin | 8.3 s | 1758 MB |
+| Plugin host (any plugin) | +6.2 s | +1247 MB |
+| design_token_lints rules | +0.6 s | +33 MB |
+| `coverage` | 9.8 s | 1365 MB |
+| `fix --dry-run` | 10.9 s | 1377 MB |
+
+Almost all of the cost is the analysis server's plugin host, not the rules. The
+host analyzes the project again in the plugin's process, including Flutter
+itself, and keeps its results in memory only (`analysis_server_plugin` uses a
+`NullByteStore`), so every server start resolves everything from source; on 20
+screens it already adds 4.6 s and 1.2 GB. Any plugin with a rule that needs
+resolved code pays this. In an IDE it is paid once per server start; after
+that, an edit re-analyzes only the files it affects. The rules add about 0.3 ms
+per file. `coverage` and `fix` also resolve everything from source, since the
+CLI uses only the analyzer's public API, which has no persistent cache.
+
+**Budget.** On the benchmark app, the rules (`with the plugin` minus `nothing
+configured`) may add at most 15% time and 100 MB. Run the benchmark before a
+release that changes detectors, the rule or token discovery:
+
+```sh
+dart run tool/benchmark.dart --files 2000 --runs 3 /tmp/dtl_benchmark
+```
+
+How the rules stay cheap:
+
 - A rule whose category is not configured registers no visitors.
 - Detectors are asked only about the node kinds they declare, and most reject a
   node after one name comparison.
