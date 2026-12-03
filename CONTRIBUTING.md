@@ -82,6 +82,8 @@ Tests that create files in memory should take their file system from
    exempt-path, generated-file, allow-list, no-config and ignore-comment cases,
    plus a fix test for every kind of replacement.
 5. **Docs**: the README rule section and `CHANGELOG.md`.
+6. **Performance**: run `tool/benchmark.dart` and check the budget in
+   [ARCHITECTURE.md](ARCHITECTURE.md#performance).
 
 ## Releasing
 

@@ -35,7 +35,7 @@ Watch: [quick fixes in VS Code](https://github.com/AshitaNema/design_token_lints
 [Configuration](#configuration) · [Rules](#rules) · [Fix everything](#fix-everything) ·
 [Baseline](#baseline-for-existing-apps) ·
 [Design tokens from Figma](#design-tokens-from-figma) ·
-[Coverage](#coverage) ·
+[Coverage](#coverage) · [Performance](#performance) ·
 [Limitations](#limitations) · [How this compares](#how-this-compares) ·
 [Roadmap](#roadmap)
 
@@ -697,6 +697,16 @@ subdirectory of a monorepo is annotated on the right files. Values accepted by
 a [baseline](#baseline-for-existing-apps) are left out, as they are in the IDE.
 `avoid_raw_shadow` is reported as a note, the other rules as warnings. For
 private repositories, code scanning needs GitHub Code Security.
+
+## Performance
+
+On a generated app with 2,000 screens (116,000 lines), the plugin's rules add
+0.6 s and 33 MB to `dart analyze`. Running any analyzer plugin that needs
+resolved code costs more: the analysis server analyzes the project again in
+the plugin's process, which added 6.2 s and 1.2 GB on the same app. In an IDE
+that happens once per server start; edits after that re-analyze only the files
+they affect. Details and the benchmark are in
+[ARCHITECTURE.md](https://github.com/AshitaNema/design_token_lints/blob/main/ARCHITECTURE.md#performance).
 
 ## Limitations
 
