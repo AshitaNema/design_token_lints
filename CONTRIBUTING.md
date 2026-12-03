@@ -55,6 +55,29 @@ dart test
 To try another pair, pin `analysis_server_plugin`, `analyzer`,
 `analyzer_plugin` and `analyzer_testing` to matching versions instead.
 
+### When a new Dart version ships
+
+The README's "Versioning and support" section promises support for a new
+analyzer within a week. When a stable Dart release pins a new analyzer
+(CI's package score job loses points for "latest dependencies"):
+
+1. Widen the upper bounds of `analysis_server_plugin`, `analyzer`,
+   `analyzer_plugin` and `analyzer_testing` in `pubspec.yaml`.
+2. Run the tests with the latest resolution and fix API differences in a way
+   that keeps the oldest supported analyzer working (see "Supported analyzers"
+   in ARCHITECTURE.md). CI checks both ends.
+3. Release a patch version. Raise the SDK minimum only if the analyzer
+   requires it, in a minor version, keeping at least the three latest stable
+   Dart minors supported.
+
+### Renaming a configuration key
+
+Keys change only as the README's "Versioning and support" section allows.
+When one is renamed, read both names, warn when the old one is used (with the
+new name in the message), mark the old one deprecated in
+`doc/design_token_lints.schema.json`, and say so in the changelog. Remove the
+old name only in the next major version.
+
 ### Windows
 
 CI also runs the tests on Windows. The in-memory tests can use Windows paths
