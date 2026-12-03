@@ -7,27 +7,28 @@ import 'package:design_token_lints/src/tokens/token_value.dart';
 import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
 
+import 'support/memory_provider.dart';
 import 'support/rule_test_base.dart';
 
 void main() {
   late MemoryResourceProvider provider;
 
   setUp(() {
-    provider = MemoryResourceProvider();
-    provider.newFile('/pkg/pubspec.yaml', 'name: acme\n');
+    provider = memoryProvider();
+    provider.newFile(fsPath('/pkg/pubspec.yaml'), 'name: acme\n');
   });
 
   TokenIndex build(String yaml) {
     final config = DtlConfig.parse(
       loadYaml(yaml),
-      rootPath: '/pkg',
+      rootPath: fsPath('/pkg'),
       source: ConfigSource.standalone,
     );
     return TokenIndex.build(config, provider);
   }
 
   void write(String name, String source) =>
-      provider.newFile('/pkg/lib/$name.dart', source);
+      provider.newFile(fsPath('/pkg/lib/$name.dart'), source);
 
   TokenEntry entry(TokenIndex index, DesignCategory category, String name) =>
       index.of(category).singleWhere((e) => e.name == name);
@@ -268,7 +269,7 @@ tokens:
 ''');
       expect(index.issues.single.message, contains('lib/missing.dart'));
       expect(index.hasCategory(DesignCategory.color), isFalse);
-      expect(index.watchedPaths, contains('/pkg/lib/missing.dart'));
+      expect(index.watchedPaths, contains(fsPath('/pkg/lib/missing.dart')));
     });
 
     test('missing class', () {
@@ -278,7 +279,7 @@ tokens:
   color: { class: AppColors, file: lib/c.dart }
 ''');
       expect(index.issues.single.message, contains('AppColors'));
-      expect(index.tokenFilePaths, contains('/pkg/lib/c.dart'));
+      expect(index.tokenFilePaths, contains(fsPath('/pkg/lib/c.dart')));
     });
 
     test('syntax errors do not throw', () {
@@ -313,12 +314,12 @@ tokens:
     });
 
     test('package: URIs are resolved through package_config.json', () {
-      provider.newFile('/other/pubspec.yaml', 'name: ds\n');
+      provider.newFile(fsPath('/other/pubspec.yaml'), 'name: ds\n');
       provider.newFile(
-        '/other/lib/s.dart',
+        fsPath('/other/lib/s.dart'),
         'abstract final class AppSpacing { static const md = 16; }',
       );
-      provider.newFile('/pkg/.dart_tool/package_config.json', '''
+      provider.newFile(fsPath('/pkg/.dart_tool/package_config.json'), '''
 {
   "configVersion": 2,
   "packages": [
@@ -337,7 +338,7 @@ tokens:
     });
 
     test('unknown package: URI is reported', () {
-      provider.newFile('/pkg/.dart_tool/package_config.json', '''
+      provider.newFile(fsPath('/pkg/.dart_tool/package_config.json'), '''
 {"configVersion": 2, "packages": []}
 ''');
       final index = build('''
@@ -552,7 +553,7 @@ tokens:
     ProjectConfig project(String yaml) {
       final config = DtlConfig.parse(
         loadYaml(yaml),
-        rootPath: '/pkg',
+        rootPath: fsPath('/pkg'),
         source: ConfigSource.standalone,
       );
       return ProjectConfig(
@@ -580,14 +581,17 @@ rules:
             rule: RuleId.avoidRawColor,
           )
           ?.name;
-      expect(why('/pkg/lib/c.dart'), 'tokenFile');
-      expect(why('/pkg/lib/a.g.dart'), 'generated');
-      expect(why('/pkg/lib/a.dart', content: '// @generated\n'), 'generated');
-      expect(why('/pkg/lib/a.dart', pkg: 'ds'), 'designSystemPackage');
-      expect(why('/pkg/lib/ds/a.dart'), 'designSystemPath');
-      expect(why('/pkg/lib/x/a.dart'), 'excluded');
-      expect(why('/pkg/lib/y/a.dart'), 'ruleExcluded');
-      expect(why('/pkg/lib/a.dart'), isNull);
+      expect(why(fsPath('/pkg/lib/c.dart')), 'tokenFile');
+      expect(why(fsPath('/pkg/lib/a.g.dart')), 'generated');
+      expect(
+        why(fsPath('/pkg/lib/a.dart'), content: '// @generated\n'),
+        'generated',
+      );
+      expect(why(fsPath('/pkg/lib/a.dart'), pkg: 'ds'), 'designSystemPackage');
+      expect(why(fsPath('/pkg/lib/ds/a.dart')), 'designSystemPath');
+      expect(why(fsPath('/pkg/lib/x/a.dart')), 'excluded');
+      expect(why(fsPath('/pkg/lib/y/a.dart')), 'ruleExcluded');
+      expect(why(fsPath('/pkg/lib/a.dart')), isNull);
     });
   });
 }

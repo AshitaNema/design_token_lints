@@ -1,0 +1,7 @@
+# Check out text files with LF on every platform: dart format writes LF, and
+# the tests compare files byte for byte.
+* text=auto eol=lf
+
+*.gif binary
+*.mp4 binary
+*.png binary

@@ -1,4 +1,3 @@
-import 'package:analyzer/file_system/memory_file_system.dart';
 import 'package:design_token_lints/src/config/config.dart';
 import 'package:design_token_lints/src/config/rule_id.dart';
 import 'package:design_token_lints/src/design_tokens/drift.dart';
@@ -7,6 +6,8 @@ import 'package:design_token_lints/src/tokens/token_index.dart';
 import 'package:design_token_lints/src/tokens/token_value.dart';
 import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
+
+import 'support/memory_provider.dart';
 
 void main() {
   DesignToken token(String type, Object? value) =>
@@ -264,16 +265,16 @@ void main() {
     late TokenIndex index;
 
     setUp(() {
-      final provider = MemoryResourceProvider()
-        ..newFile('/pkg/pubspec.yaml', 'name: acme\n')
-        ..newFile('/pkg/lib/colors.dart', '''
+      final provider = memoryProvider()
+        ..newFile(fsPath('/pkg/pubspec.yaml'), 'name: acme\n')
+        ..newFile(fsPath('/pkg/lib/colors.dart'), '''
 abstract final class AppColors {
   static const brandPrimary = Color(0xFF1E88E5);
   static const surface = Color(0xFFFAFAFA);
   static const legacy = Color(0xFF123456);
 }
 ''')
-        ..newFile('/pkg/lib/spacing.dart', '''
+        ..newFile(fsPath('/pkg/lib/spacing.dart'), '''
 abstract final class AppSpacing {
   static const xs = 4.0;
   static const md = 16.0;
@@ -286,7 +287,7 @@ tokens:
   color: { class: AppColors, file: lib/colors.dart }
   spacing: { class: AppSpacing, file: lib/spacing.dart }
 '''),
-          rootPath: '/pkg',
+          rootPath: fsPath('/pkg'),
           source: ConfigSource.standalone,
         ),
         provider,

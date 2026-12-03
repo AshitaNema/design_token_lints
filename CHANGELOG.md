@@ -1,3 +1,9 @@
+## Unreleased
+
+- Tested on Windows, and against the oldest supported dependencies
+  (analyzer 13.0.0, `analysis_server_plugin` 0.3.15) as well as the latest.
+  Files with Windows line endings are fixed and keep them.
+
 ## 0.4.0
 
 Ecosystem: fit into the tools teams already use.

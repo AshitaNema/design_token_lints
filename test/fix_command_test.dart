@@ -169,6 +169,33 @@ final a = EdgeInsets.all(16);
       );
     });
 
+    test('a file with Windows line endings', () async {
+      project.write(
+        'lib/screens/crlf.dart',
+        [
+          "import 'package:flutter/material.dart';",
+          '',
+          '// ignore: design_token_lints/avoid_magic_spacing',
+          'final a = EdgeInsets.all(16);',
+          'final b = EdgeInsets.all(16);',
+          '',
+        ].join('\r\n'),
+      );
+      await run(['fix']);
+      expect(
+        read('lib/screens/crlf.dart'),
+        [
+          "import 'package:acme/design_system/app_spacing.dart';",
+          "import 'package:flutter/material.dart';",
+          '',
+          '// ignore: design_token_lints/avoid_magic_spacing',
+          'final a = EdgeInsets.all(16);',
+          'final b = EdgeInsets.all(AppSpacing.md);',
+          '',
+        ].join('\r\n'),
+      );
+    });
+
     test('reuses an existing prefixed import', () async {
       project.write('lib/screens/prefixed.dart', '''
 import 'package:acme/design_system/app_spacing.dart' as ds;

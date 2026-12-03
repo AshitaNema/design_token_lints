@@ -243,11 +243,20 @@ abstract class DtlFixTest extends DtlRuleTest {
     }
   }
 
-  /// The file the fix tests write their source to.
-  String get fixTestFilePath => '$testPackageRootPath/lib/fix_test.dart';
+  var _fixFiles = 0;
+
+  /// The file the last [fixesFor] call wrote its source to.
+  ///
+  /// Each call writes a new file: older `analyzer_testing` versions do not
+  /// tell the analysis driver that a file changed, so rewriting one file in
+  /// the same test would return the first version's results.
+  String fixTestFilePath = '';
 
   /// Computes the fixes offered for the [index]-th diagnostic in [code].
   Future<List<Fix>> fixesFor(String code, {int index = 0}) async {
+    fixTestFilePath = convertPath(
+      '$testPackageRootPath/lib/fix_test_${_fixFiles++}.dart',
+    );
     newFile(fixTestFilePath, code);
     result = await resolveFile(fixTestFilePath);
     final diagnostics =

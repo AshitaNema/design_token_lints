@@ -23,21 +23,35 @@ jobs:
 
   test:
     name: Test (${{ matrix.name }})
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - name: minimum SDK
+          # The oldest versions the pubspec allows: analyzer 13.0.0 and
+          # analysis_server_plugin 0.3.15.
+          - name: lowest dependencies
+            os: ubuntu-latest
             sdk: "3.11.0"
+            resolve: downgrade
+          - name: minimum SDK
+            os: ubuntu-latest
+            sdk: "3.11.0"
+            resolve: upgrade
           - name: stable SDK
+            os: ubuntu-latest
             sdk: stable
+            resolve: upgrade
+          - name: Windows
+            os: windows-latest
+            sdk: stable
+            resolve: upgrade
     steps:
       - uses: actions/checkout@v4
       - uses: dart-lang/setup-dart@v1
         with:
           sdk: ${{ matrix.sdk }}
-      - run: dart pub upgrade --no-example
+      - run: dart pub ${{ matrix.resolve }} --no-example
       - run: dart test
 
   coverage:
