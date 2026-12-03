@@ -48,7 +48,7 @@ Watch: [quick fixes in VS Code](https://github.com/AshitaNema/design_token_lints
 
    ```yaml
    plugins:
-     design_token_lints: ^0.4.0
+     design_token_lints: ^0.9.0
    ```
 
 2. Describe your design system. Add this to the same file, or to a
@@ -112,7 +112,7 @@ and a `diagnostics` section:
 ```yaml
 plugins:
   design_token_lints:
-    version: ^0.4.0
+    version: ^0.9.0
     diagnostics:
       avoid_raw_shadow: false
       avoid_magic_spacing: error
@@ -791,6 +791,11 @@ version. Before 1.0, minor versions (0.x) may break; the changelog says how to
 upgrade.
 
 ## Roadmap
+
+0.9 is the release candidate for 1.0: the configuration, rules and commands
+are what 1.0 will keep. 1.0 follows once the package has been used in real
+apps beyond the author's own. If you use it, please
+[say so or report what got in the way](https://github.com/AshitaNema/design_token_lints/issues).
 
 - **Design tokens:** `rem` dimensions (with a configured base size), more
   color spaces, `$extends`, and the older Tokens Studio format in
