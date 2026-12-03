@@ -8,6 +8,9 @@
 - Performance measured on a generated 2,000-screen app: the rules add 0.6 s
   and 33 MB to `dart analyze`. See the new Performance section in the README;
   `tool/benchmark.dart` (in the repository) reproduces the numbers.
+- A written support policy (README, "Versioning and support"): the Dart and
+  analyzer versions supported, and what counts as a breaking change from 1.0.
+  The configuration was reviewed for 1.0 and stays as it is.
 
 ## 0.4.0
 

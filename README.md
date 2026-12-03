@@ -37,7 +37,7 @@ Watch: [quick fixes in VS Code](https://github.com/AshitaNema/design_token_lints
 [Design tokens from Figma](#design-tokens-from-figma) ·
 [Coverage](#coverage) · [Performance](#performance) ·
 [Limitations](#limitations) · [How this compares](#how-this-compares) ·
-[Roadmap](#roadmap)
+[Versioning and support](#versioning-and-support) · [Roadmap](#roadmap)
 
 ## Getting started
 
@@ -759,6 +759,36 @@ General rule sets such as [many_lints](https://pub.dev/packages/many_lints),
 [altive_lints](https://pub.dev/packages/altive_lints) and
 [clean_code_lints](https://pub.dev/packages/clean_code_lints) cover different
 ground and run side by side with this plugin in `analysis_options.yaml`.
+
+## Versioning and support
+
+**Dart and Flutter.** Each release supports at least the three latest stable
+Dart minor versions, and the Flutter releases that ship them; today that is
+Dart 3.11 and later. Both `package:flutter/material.dart` and the
+`material_ui` and `cupertino_ui` packages are recognized. The minimum is raised
+only when the analyzer requires it, in a minor release, and noted in the
+changelog.
+
+**Analyzer.** Each `analysis_server_plugin` release works with exactly one
+analyzer release, so the package supports a range of them, tested at both
+ends in CI. When a Dart release brings a new analyzer major, the goal is a
+release that supports it within a week.
+
+**Breaking changes.** From 1.0, these change only in a major version:
+
+- configuration keys and what they mean;
+- rule names, and which values a rule leaves alone (the `allow:` list,
+  design-system paths, exemptions);
+- command names, options and exit codes;
+- the JSON report formats (`schemaVersion` changes with them) and the
+  baseline file format.
+
+A minor version may add rules, configuration keys, options and output fields,
+and a rule may report cases it missed before: when a release reports new
+findings in your project, record them in the [baseline](#baseline-for-existing-apps)
+or fix them. A renamed key keeps working, with a warning, until the next major
+version. Before 1.0, minor versions (0.x) may break; the changelog says how to
+upgrade.
 
 ## Roadmap
 
