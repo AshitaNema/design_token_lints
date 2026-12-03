@@ -243,11 +243,20 @@ abstract class DtlFixTest extends DtlRuleTest {
     }
   }
 
-  /// The file the fix tests write their source to.
-  String get fixTestFilePath => '$testPackageRootPath/lib/fix_test.dart';
+  var _fixFiles = 0;
+
+  /// The file the last [fixesFor] call wrote its source to.
+  ///
+  /// Each call writes a new file: older `analyzer_testing` versions do not
+  /// tell the analysis driver that a file changed, so rewriting one file in
+  /// the same test would return the first version's results.
+  String fixTestFilePath = '';
 
   /// Computes the fixes offered for the [index]-th diagnostic in [code].
   Future<List<Fix>> fixesFor(String code, {int index = 0}) async {
+    fixTestFilePath = convertPath(
+      '$testPackageRootPath/lib/fix_test_${_fixFiles++}.dart',
+    );
     newFile(fixTestFilePath, code);
     result = await resolveFile(fixTestFilePath);
     final diagnostics =
@@ -275,11 +284,16 @@ abstract class DtlFixTest extends DtlRuleTest {
         .toList();
   }
 
-  /// Applies [fix] to [code].
-  String apply(Fix fix, String code) {
+  /// Applies [fix] to the source the last [fixesFor] call analyzed, with
+  /// `\n` line endings.
+  ///
+  /// On Windows, `analyzer_testing` writes test sources with `\r\n`, so the
+  /// fix's offsets point into that text rather than into the test's string.
+  String apply(Fix fix) {
     final edit = fix.change.getFileEdit(fixTestFilePath);
     expect(edit, isNotNull, reason: 'The fix does not edit the test file.');
-    return SourceEdit.applySequence(code, edit!.edits);
+    final fixed = SourceEdit.applySequence(result.content, edit!.edits);
+    return fixed.replaceAll('\r\n', '\n');
   }
 
   /// Asserts that applying the fix whose id is [kindId] to [code] produces
@@ -298,7 +312,7 @@ abstract class DtlFixTest extends DtlRuleTest {
       reason:
           'No fix "$kindId". Offered: ${fixes.map((f) => f.kind.id).toList()}',
     );
-    expect(apply(matching.first, code), expected);
+    expect(apply(matching.first), expected);
   }
 
   /// Asserts that no fix is offered for the [index]-th diagnostic.

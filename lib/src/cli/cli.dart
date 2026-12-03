@@ -412,7 +412,9 @@ Future<int> _baseline(
     err.writeln('${issue.severity.name}: ${issue.message}');
   }
   for (final written in outcome.written) {
-    final shown = p.relative(written.path, from: root);
+    final shown = p.posix.joinAll(
+      p.split(p.relative(written.path, from: root)),
+    );
     out.writeln(
       'Wrote $shown: ${written.findings} raw '
       '${written.findings == 1 ? 'value' : 'values'} in ${written.files} '

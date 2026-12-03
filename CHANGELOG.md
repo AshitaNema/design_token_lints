@@ -1,3 +1,11 @@
+## Unreleased
+
+- Tested on Windows, and against the oldest supported dependencies
+  (analyzer 13.0.0, `analysis_server_plugin` 0.3.15) as well as the latest.
+  Files with Windows line endings are fixed and keep them.
+- `baseline` prints the path of the file it wrote with `/` on Windows too,
+  like the other commands.
+
 ## 0.4.0
 
 Ecosystem: fit into the tools teams already use.

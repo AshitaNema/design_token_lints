@@ -43,10 +43,30 @@ should not.
 
 `pubspec.yaml` allows `analysis_server_plugin` 0.3.15 to 0.3.26. Each plugin
 release pins one analyzer release, so the range is also a range of analyzers.
-CI tests the lowest and the latest resolution. To try a specific pair locally,
-pin `analysis_server_plugin`, `analyzer`, `analyzer_plugin` and
-`analyzer_testing` to matching versions in a scratch checkout and run
-`dart analyze` and `dart test`.
+CI tests the lowest resolution on the minimum SDK and the latest one on the
+minimum and the stable SDK. To test the lowest resolution locally, in a scratch
+checkout with Dart 3.11:
+
+```sh
+dart pub downgrade --no-example
+dart test
+```
+
+To try another pair, pin `analysis_server_plugin`, `analyzer`,
+`analyzer_plugin` and `analyzer_testing` to matching versions instead.
+
+### Windows
+
+CI also runs the tests on Windows. The in-memory tests can use Windows paths
+on any system:
+
+```sh
+TEST_ANALYZER_WINDOWS_PATHS=true dart test
+```
+
+Tests that create files in memory should take their file system from
+`memoryProvider()` and write paths through `fsPath('/pkg/...')`, both in
+`test/support/memory_provider.dart`.
 
 ## Adding a rule
 

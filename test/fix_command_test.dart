@@ -31,7 +31,7 @@ void main() {
       File(p.join(project.root, relativePath)).readAsStringSync();
 
   Future<List<String>> compileErrors(String relativePath) async {
-    final path = p.join(project.root, relativePath);
+    final path = p.normalize(p.join(project.root, relativePath));
     final collection = AnalysisContextCollection(includedPaths: [path]);
     final result = await collection
         .contextFor(path)
@@ -166,6 +166,33 @@ final a = EdgeInsets.all(16);
       expect(
         read('lib/screens/strings.dart'),
         contains('EdgeInsets.all(AppSpacing.md)'),
+      );
+    });
+
+    test('a file with Windows line endings', () async {
+      project.write(
+        'lib/screens/crlf.dart',
+        [
+          "import 'package:flutter/material.dart';",
+          '',
+          '// ignore: design_token_lints/avoid_magic_spacing',
+          'final a = EdgeInsets.all(16);',
+          'final b = EdgeInsets.all(16);',
+          '',
+        ].join('\r\n'),
+      );
+      await run(['fix']);
+      expect(
+        read('lib/screens/crlf.dart'),
+        [
+          "import 'package:acme/design_system/app_spacing.dart';",
+          "import 'package:flutter/material.dart';",
+          '',
+          '// ignore: design_token_lints/avoid_magic_spacing',
+          'final a = EdgeInsets.all(16);',
+          'final b = EdgeInsets.all(AppSpacing.md);',
+          '',
+        ].join('\r\n'),
       );
     });
 
