@@ -318,7 +318,7 @@ const a = EdgeInsets.all(15);
       fixes.single.change.message,
       'Replace 15 with nearest token AppSpacing.md (Δ1)',
     );
-    expect(apply(fixes.single, code), '''
+    expect(apply(fixes.single), '''
 $testImports
 const a = EdgeInsets.all(AppSpacing.md);
 ''');

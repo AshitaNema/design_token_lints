@@ -135,7 +135,7 @@ final a = Card(elevation: 5);
       fixes.single.change.message,
       'Replace 5 with nearest token AppElevation.raised (Δ1)',
     );
-    expect(apply(fixes.single, code), '''
+    expect(apply(fixes.single), '''
 $testImports
 final a = Card(elevation: AppElevation.raised);
 ''');

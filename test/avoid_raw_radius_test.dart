@@ -243,7 +243,7 @@ const a = BorderRadius.circular(7);
 ''';
     final fixes = await fixesFor(code);
     expect(fixes.map((f) => f.kind.id), [_nearest]);
-    expect(apply(fixes.single, code), '''
+    expect(apply(fixes.single), '''
 $testImports
 const a = BorderRadius.circular(AppRadius.md);
 ''');

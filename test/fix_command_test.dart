@@ -31,7 +31,7 @@ void main() {
       File(p.join(project.root, relativePath)).readAsStringSync();
 
   Future<List<String>> compileErrors(String relativePath) async {
-    final path = p.join(project.root, relativePath);
+    final path = p.normalize(p.join(project.root, relativePath));
     final collection = AnalysisContextCollection(includedPaths: [path]);
     final result = await collection
         .contextFor(path)

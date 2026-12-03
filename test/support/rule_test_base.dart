@@ -284,11 +284,16 @@ abstract class DtlFixTest extends DtlRuleTest {
         .toList();
   }
 
-  /// Applies [fix] to [code].
-  String apply(Fix fix, String code) {
+  /// Applies [fix] to the source the last [fixesFor] call analyzed, with
+  /// `\n` line endings.
+  ///
+  /// On Windows, `analyzer_testing` writes test sources with `\r\n`, so the
+  /// fix's offsets point into that text rather than into the test's string.
+  String apply(Fix fix) {
     final edit = fix.change.getFileEdit(fixTestFilePath);
     expect(edit, isNotNull, reason: 'The fix does not edit the test file.');
-    return SourceEdit.applySequence(code, edit!.edits);
+    final fixed = SourceEdit.applySequence(result.content, edit!.edits);
+    return fixed.replaceAll('\r\n', '\n');
   }
 
   /// Asserts that applying the fix whose id is [kindId] to [code] produces
@@ -307,7 +312,7 @@ abstract class DtlFixTest extends DtlRuleTest {
       reason:
           'No fix "$kindId". Offered: ${fixes.map((f) => f.kind.id).toList()}',
     );
-    expect(apply(matching.first, code), expected);
+    expect(apply(matching.first), expected);
   }
 
   /// Asserts that no fix is offered for the [index]-th diagnostic.

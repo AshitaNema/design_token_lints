@@ -127,7 +127,7 @@ final a = Icon(null, size: 24);
     final fixes = await fixesFor(code);
     expect(fixes.single.kind.id, _exact);
     expect(fixes.single.change.message, 'Replace 24 with AppIconSize.md');
-    expect(apply(fixes.single, code), '''
+    expect(apply(fixes.single), '''
 $testImports
 final a = Icon(null, size: AppIconSize.md);
 ''');

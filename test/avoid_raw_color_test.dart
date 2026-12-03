@@ -532,7 +532,7 @@ const a = Color(0xFF1E88E6);
       fixes.first.change.message,
       startsWith('Replace with nearest token AppColors.primary (ΔE 0'),
     );
-    expect(apply(fixes.first, code), '''
+    expect(apply(fixes.first), '''
 $testImports
 const a = AppColors.primary;
 ''');
@@ -594,7 +594,7 @@ final a = Color(0x801E88E5);
       fixes.first.change.message,
       'Replace with AppColors.primary.withValues(alpha: 0.5)',
     );
-    expect(apply(fixes.first, code), '''
+    expect(apply(fixes.first), '''
 $testImports
 final a = AppColors.primary.withValues(alpha: 0.5);
 ''');
