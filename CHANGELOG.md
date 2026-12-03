@@ -1,4 +1,7 @@
-## Unreleased
+## 0.9.0
+
+Release candidate for 1.0: no new features; hardening, measurements and a
+stability promise.
 
 - Tested on Windows, and against the oldest supported dependencies
   (analyzer 13.0.0, `analysis_server_plugin` 0.3.15) as well as the latest.
